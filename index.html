@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Runway</title>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Runway">
+<meta name="theme-color" content="#f5f3ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#131210" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-180.png">
+<style>
+:root{
+  --bg:#f5f3ee;--surface:#fffdf9;--raise:#ffffff;--ink:#1b1a18;--ink2:#6e6961;--ink3:#a8a299;--line:#e7e2d9;
+  --exam:#1b1a18;--prep:#3f5fc4;--essay:#c2622d;--rest:#4f8565;--move:#4f8565;--flex:#7d63b0;--sleep:#7a7f93;
+  --out:cubic-bezier(.22,1,.36,1);--pop:cubic-bezier(.34,1.56,.64,1);
+  --round:ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#131210;--surface:#1c1a17;--raise:#24221e;--ink:#f1ede5;--ink2:#a09a90;--ink3:#6b665e;--line:#2c2925;
+  --exam:#f1ede5;--prep:#8ea6f5;--essay:#f0935c;--rest:#7fc09a;--move:#7fc09a;--flex:#b59ce6;--sleep:#9aa0b8;
+  color-scheme:dark;
+}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;touch-action:manipulation;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+[hidden]{display:none!important}
+#app{position:fixed;inset:0;max-width:520px;margin:0 auto;overflow:hidden}
+
+/* views */
+.view{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+  padding:calc(var(--sat) + 18px) 20px calc(var(--sab) + 104px);
+  opacity:0;transform:translate3d(0,14px,0) scale(.985);pointer-events:none;
+  transition:opacity .28s var(--out),transform .5s var(--out);will-change:transform,opacity}
+.view.on{opacity:1;transform:none;pointer-events:auto}
+.view::-webkit-scrollbar{display:none}
+
+.eyebrow{font:600 .72rem/1 var(--round);letter-spacing:.14em;text-transform:uppercase;color:var(--ink2)}
+h1{font:700 1.9rem/1.1 var(--round);letter-spacing:-.02em;margin:.35rem 0 0}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:20px}
+.pill{display:inline-flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:8px 14px 8px 10px;font:600 .85rem/1 var(--round);transition:transform .35s var(--out)}
+.pill:active,.btn:active,.chip:active,.tab:active{transform:scale(.95)}
+.pill svg{width:20px;height:20px;transform:rotate(-90deg)}
+.pill circle{fill:none;stroke-width:3}
+.pill .tr{stroke:var(--line)}.pill .fg{stroke:var(--essay);stroke-linecap:round;transition:stroke-dashoffset .9s var(--out)}
+
+/* hero */
+.hero{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:30px;padding:26px 24px 22px;overflow:hidden;--c:var(--prep)}
+.hero::before{content:"";position:absolute;inset:-40% -20% auto -20%;height:90%;background:radial-gradient(closest-side,var(--c),transparent);opacity:.13;pointer-events:none;transition:background .8s var(--out)}
+.k-exam{--c:var(--exam)}.k-prep{--c:var(--prep)}.k-essay{--c:var(--essay)}.k-rest{--c:var(--rest)}.k-move{--c:var(--move)}.k-flex{--c:var(--flex)}.k-sleep{--c:var(--sleep)}
+.swap{animation:swapIn .6s var(--out) both}
+@keyframes swapIn{from{opacity:0;transform:translate3d(0,16px,0) scale(.97)}to{opacity:1;transform:none}}
+.tag{display:inline-flex;align-items:center;gap:7px;font:600 .74rem/1 var(--round);letter-spacing:.1em;text-transform:uppercase;color:var(--c)}
+.tag i{width:7px;height:7px;border-radius:50%;background:var(--c)}
+.tag.live i{animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.25;transform:scale(.7)}}
+.ringwrap{position:relative;width:min(62vw,236px);aspect-ratio:1;margin:18px auto 14px}
+.ring{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:7}
+.ring .tr{stroke:var(--line)}
+.ring .fg{stroke:var(--c);stroke-linecap:round;transition:stroke-dashoffset 1s linear,stroke .6s}
+.ringin{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.big{font:700 3.3rem/1 var(--round);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.big small{font-size:1.05rem;font-weight:600;letter-spacing:0;color:var(--ink2);margin-left:3px}
+.sub{font:500 .86rem/1.2 var(--round);color:var(--ink2);margin-top:6px}
+.title{font:700 1.4rem/1.2 var(--round);letter-spacing:-.015em;margin:4px 0 0;text-align:center}
+.step{margin:12px auto 0;max-width:22em;text-align:center;color:var(--ink2);font-size:.97rem}
+.step b{display:block;font:600 .68rem/1 var(--round);letter-spacing:.14em;text-transform:uppercase;color:var(--c);margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+.chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 13px;font:600 .82rem/1 var(--round);transition:transform .35s var(--out),background .35s,color .35s,border-color .35s}
+.chip .dot{width:14px;height:14px;border-radius:50%;border:1.6px solid var(--ink3);display:grid;place-content:center;transition:all .4s var(--pop)}
+.chip .dot svg{width:9px;height:9px;stroke:var(--surface);stroke-width:2.6;fill:none;stroke-dasharray:14;stroke-dashoffset:14;transition:stroke-dashoffset .4s .08s var(--out)}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip.on .dot{background:var(--bg);border-color:var(--bg);transform:scale(1.08)}
+.chip.on .dot svg{stroke:var(--ink);stroke-dashoffset:0}
+.chip.sel{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
+.btn{border-radius:18px;padding:15px 16px;font:650 1rem/1 var(--round);font-weight:650;background:var(--bg);border:1px solid var(--line);transition:transform .35s var(--out),background .3s,color .3s,opacity .3s}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.wide{grid-column:1/-1}
+.btn.isdone{background:var(--c);border-color:var(--c);color:#fff}
+@media (prefers-color-scheme:dark){.btn.isdone{color:#131210}}
+
+.h2{font:600 .72rem/1 var(--round);letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);margin:28px 4px 10px}
+.next{display:grid;gap:8px}
+.nrow{display:grid;grid-template-columns:54px 1fr;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:13px 16px;--c:var(--prep)}
+.nrow time{font:600 .86rem/1 var(--round);font-variant-numeric:tabular-nums;color:var(--ink2)}
+.nrow span{font:600 .96rem/1.25 var(--round);display:flex;align-items:center;gap:9px}
+.nrow span::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--c)}
+.link{display:block;margin:22px auto 0;padding:10px 14px;color:var(--ink2);font:600 .9rem/1 var(--round);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
+.hint{margin:18px 0 0;background:var(--surface);border:1px dashed var(--line);border-radius:18px;padding:13px 16px;font-size:.88rem;color:var(--ink2);display:flex;gap:10px;align-items:center;justify-content:space-between}
+.hint button{font:600 .85rem/1 var(--round);color:var(--ink);padding:6px}
+
+/* day */
+.strip{display:flex;gap:8px;overflow-x:auto;margin:0 -20px 18px;padding:2px 20px 6px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.strip::-webkit-scrollbar{display:none}
+.dbtn{flex:none;width:50px;padding:10px 0 9px;border-radius:17px;background:var(--surface);border:1px solid var(--line);text-align:center;scroll-snap-align:center;transition:transform .45s var(--out),background .35s,color .35s,border-color .35s}
+.dbtn small{display:block;font:600 .62rem/1 var(--round);letter-spacing:.1em;text-transform:uppercase;color:var(--ink2);transition:color .35s}
+.dbtn b{display:block;font:700 1.08rem/1 var(--round);margin:6px 0 7px;font-variant-numeric:tabular-nums}
+.dbtn i{display:block;width:22px;height:3px;border-radius:3px;background:var(--line);margin:0 auto;overflow:hidden}
+.dbtn i u{display:block;height:100%;background:var(--rest);border-radius:3px;transition:width .7s var(--out)}
+.dbtn.sel{background:var(--ink);color:var(--bg);border-color:var(--ink);transform:translateY(-2px)}
+.dbtn.sel small{color:var(--bg);opacity:.65}
+.dbtn.today:not(.sel){border-color:var(--ink3)}
+.list{display:grid;gap:8px}
+.blk{display:grid;grid-template-columns:46px 1fr 34px;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:13px 12px 13px 14px;--c:var(--prep);position:relative;
+  animation:rowIn .55s var(--out) both;animation-delay:calc(var(--i)*22ms);transition:opacity .45s var(--out),border-color .4s,transform .35s var(--out)}
+@keyframes rowIn{from{opacity:0;transform:translate3d(calc(var(--dir,1)*26px),0,0)}to{opacity:1;transform:none}}
+.blk time{font:600 .8rem/1.25 var(--round);font-variant-numeric:tabular-nums;color:var(--ink2)}
+.blk time span{display:block;color:var(--ink3);font-weight:500}
+.blk .bt{font:650 .98rem/1.25 var(--round);font-weight:650;display:flex;align-items:center;gap:8px}
+.blk .bt::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--c)}
+.blk .bn{font-size:.84rem;color:var(--ink2);margin-top:3px;line-height:1.35}
+.blk.minor{padding-top:9px;padding-bottom:9px;background:transparent;border-color:transparent}
+.blk.minor .bt{font-weight:550;color:var(--ink2);font-size:.9rem}
+.blk.minor .bn{display:none}
+.blk.cur{border-color:var(--c);background:var(--surface)}
+.blk.cur .bn{display:block}
+.blk.done{opacity:.46}
+.blk.done .bt{text-decoration:line-through;text-decoration-thickness:1px;text-decoration-color:var(--ink3)}
+.ck{width:30px;height:30px;border-radius:50%;border:1.8px solid var(--line);display:grid;place-content:center;transition:transform .5s var(--pop),background .35s,border-color .35s}
+.ck svg{width:14px;height:14px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:20;stroke-dashoffset:20;transition:stroke-dashoffset .45s .1s var(--out)}
+@media (prefers-color-scheme:dark){.ck svg{stroke:#131210}}
+.done .ck{background:var(--c);border-color:var(--c);transform:scale(1.06)}
+.done .ck svg{stroke-dashoffset:0}
+.ck:active{transform:scale(.85)}
+.edit{font:600 .74rem/1 var(--round);color:var(--c);margin-top:6px;display:inline-block;padding:3px 0}
+.burst{position:absolute;right:27px;top:50%;width:0;height:0;pointer-events:none}
+.burst i{position:absolute;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:var(--c);animation:fly .7s var(--out) forwards}
+@keyframes fly{from{transform:translate(0,0) scale(1);opacity:1}to{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}}
+
+/* essays */
+.tot{display:grid;grid-template-columns:86px 1fr;gap:18px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:26px;padding:18px 20px;margin-bottom:14px;--c:var(--essay)}
+.tot .ringwrap{width:86px;margin:0}
+.tot .ring circle{stroke-width:9}
+.tot .ring .fg{transition:stroke-dashoffset .9s var(--out)}
+.tot .big{font-size:1.5rem}
+.tot p{margin:0;color:var(--ink2);font-size:.9rem}
+.tot p b{display:block;color:var(--ink);font:700 1.1rem/1.25 var(--round);margin-bottom:3px}
+.sch{background:var(--surface);border:1px solid var(--line);border-radius:20px;margin-bottom:8px;overflow:hidden;--c:var(--essay)}
+.sch>button{display:grid;grid-template-columns:1fr auto 18px;gap:12px;align-items:center;width:100%;text-align:left;padding:16px 16px 16px 18px}
+.sch .nm{font:650 1.02rem/1.2 var(--round);font-weight:650}
+.sch .nm small{display:block;font:500 .76rem/1 var(--round);color:var(--ink2);margin-top:5px}
+.sch .ct{font:600 .82rem/1 var(--round);font-variant-numeric:tabular-nums;color:var(--ink2);background:var(--bg);border-radius:999px;padding:6px 10px;transition:background .4s,color .4s}
+.sch.full .ct{background:var(--rest);color:#fff}
+@media (prefers-color-scheme:dark){.sch.full .ct{color:#131210}}
+.sch .cv{width:18px;height:18px;stroke:var(--ink3);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .5s var(--out)}
+.sch.open .cv{transform:rotate(180deg)}
+.fold{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s var(--out)}
+.sch.open .fold{grid-template-rows:1fr}
+.fold>div{overflow:hidden}
+.pc{display:grid;grid-template-columns:1fr auto 34px;gap:10px;align-items:center;padding:11px 12px 11px 18px;border-top:1px solid var(--line);transition:opacity .4s}
+.pc .pl{font:550 .93rem/1.3 var(--round);font-weight:550}
+.pc .pw{font:500 .76rem/1 var(--round);color:var(--ink2);font-variant-numeric:tabular-nums;text-align:right}
+.pc.done .pl{color:var(--ink2);text-decoration:line-through;text-decoration-color:var(--ink3)}
+.foot{color:var(--ink2);font-size:.82rem;margin:16px 4px 0;line-height:1.5}
+
+/* playbook */
+.rule{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:16px 18px;margin-bottom:8px;display:grid;grid-template-columns:30px 1fr;gap:12px}
+.rule i{font:700 .86rem/30px var(--round);font-style:normal;width:30px;height:30px;border-radius:50%;background:var(--bg);text-align:center;color:var(--ink2)}
+.rule b{font:650 1rem/1.25 var(--round);font-weight:650;display:block;margin-bottom:4px}
+.rule p{margin:0;color:var(--ink2);font-size:.9rem}
+.rule cite{display:block;font-style:normal;font-size:.74rem;color:var(--ink3);margin-top:7px}
+
+/* tabs */
+.tabs{position:absolute;left:50%;bottom:calc(var(--sab) + 14px);transform:translateX(-50%);display:grid;grid-template-columns:repeat(4,1fr);width:min(360px,calc(100% - 32px));
+  background:color-mix(in srgb,var(--raise) 82%,transparent);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);
+  border:1px solid var(--line);border-radius:26px;padding:6px;box-shadow:0 10px 34px rgba(0,0,0,.12);z-index:5}
+.tabs .ind{position:absolute;top:6px;bottom:6px;left:6px;width:calc((100% - 12px)/4);border-radius:20px;background:var(--ink);transition:transform .55s var(--out)}
+.tab{position:relative;z-index:1;display:grid;justify-items:center;gap:4px;padding:9px 0 8px;font:600 .66rem/1 var(--round);letter-spacing:.02em;color:var(--ink2);transition:color .35s,transform .35s var(--out)}
+.tab svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tab.on{color:var(--bg)}
+
+/* sheet */
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.36);opacity:0;pointer-events:none;transition:opacity .4s var(--out);z-index:10}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--raise);border-radius:30px 30px 0 0;padding:12px 22px calc(var(--sab) + 24px);transform:translate3d(0,105%,0);transition:transform .6s var(--out);z-index:11;max-height:88%;overflow-y:auto}
+.sheet.on{transform:none}
+.grab{width:38px;height:5px;border-radius:5px;background:var(--line);margin:0 auto 18px}
+.sheet h3{font:700 1.35rem/1.2 var(--round);letter-spacing:-.015em;margin:0 0 6px}
+.sheet p{margin:0 0 14px;color:var(--ink2);font-size:.95rem}
+.sheet .lab{font:600 .7rem/1 var(--round);letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);margin:18px 0 10px}
+.sheet .chips{justify-content:flex-start;margin-top:0}
+.field{display:block;width:100%;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:14px 16px;font-size:1.05rem;outline:none;-webkit-user-select:text;user-select:text;transition:border-color .3s}
+.field:focus{border-color:var(--ink2)}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;font:550 .98rem/1.2 var(--round);font-weight:550}
+.sw button{width:52px;height:32px;border-radius:99px;background:var(--line);position:relative;transition:background .35s}
+.sw button::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25);transition:transform .45s var(--pop)}
+.sw button.on{background:var(--rest)}.sw button.on::after{transform:translateX(20px)}
+
+/* focus */
+.focus{position:absolute;inset:0;z-index:20;background:var(--bg);display:grid;grid-template-rows:auto 1fr auto;padding:calc(var(--sat) + 20px) 24px calc(var(--sab) + 28px);
+  opacity:0;transform:scale(1.06);pointer-events:none;transition:opacity .45s var(--out),transform .7s var(--out);--c:var(--prep)}
+.focus.on{opacity:1;transform:none;pointer-events:auto}
+.focus .mid{display:grid;place-content:center;text-align:center}
+.focus .ringwrap{width:min(74vw,300px)}
+.focus .ring circle{stroke-width:5}
+.focus .ring .fg{transition:stroke .6s}
+.focus .big{font-size:4.3rem}
+.focus .lens{display:flex;gap:8px;justify-content:center;margin-top:18px}
+.focus .x{justify-self:end;width:40px;height:40px;border-radius:50%;background:var(--surface);border:1px solid var(--line);display:grid;place-content:center}
+.focus .x svg{width:16px;height:16px;stroke:var(--ink2);stroke-width:2.2;fill:none;stroke-linecap:round}
+.breathe .ringwrap{animation:breathe 9s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.025)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <section class="view on" id="v-now"></section>
+  <section class="view" id="v-day"></section>
+  <section class="view" id="v-essays"></section>
+  <section class="view" id="v-play"></section>
+
+  <nav class="tabs" id="tabs">
+    <span class="ind" id="ind"></span>
+    <button class="tab on" data-v="now"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>Now</button>
+    <button class="tab" data-v="day"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3.5"/><path d="M4 10h16M9 3.5v3M15 3.5v3"/></svg>Day</button>
+    <button class="tab" data-v="essays"><svg viewBox="0 0 24 24"><path d="M6 3.5h8.5L19 8v12.5H6z"/><path d="M14 3.5V8.5h5M9.5 13h6M9.5 16.5h4"/></svg>Essays</button>
+    <button class="tab" data-v="play"><svg viewBox="0 0 24 24"><path d="M5 5.5c2.5-1 5-1 7 .5 2-1.5 4.5-1.500 7-.5v13c-2.500-1-5-1-7 .5-2-1.500-4.500-1.500-7-.5z"/><path d="M12 6v13"/></svg>Playbook</button>
+  </nav>
+
+  <div class="scrim" id="scrim"></div>
+  <div class="sheet" id="sheet"></div>
+
+  <div class="focus" id="focus">
+    <button class="x" id="fx" aria-label="Close"><svg viewBox="0 0 16 16"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
+    <div class="mid">
+      <span class="tag" id="fTag" style="justify-content:center"><i></i>Focus</span>
+      <div class="ringwrap">
+        <svg class="ring" viewBox="0 0 120 120"><circle class="tr" cx="60" cy="60" r="54"/><circle class="fg" id="fRing" cx="60" cy="60" r="54" stroke-dasharray="339.3" stroke-dashoffset="0"/></svg>
+        <div class="ringin"><div class="big" id="fBig">25:00</div><div class="sub" id="fSub"></div></div>
+      </div>
+      <div class="title" id="fTitle"></div>
+      <div class="step" id="fStep"></div>
+      <div class="lens" id="fLens"></div>
+    </div>
+    <div class="row2" id="fBtns"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return [].slice.call((r||document).querySelectorAll(s))};
+var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+var CHECK='<svg viewBox="0 0 16 16"><path d="M3.500 8.500l3 3 6-7"/></svg>';
+var CHK9='<svg viewBox="0 0 10 10"><path d="M2 5.300l2 2 4-4.500"/></svg>';
+
+/* ---------- essays ---------- */
+var SCHOOLS=[
+ {id:'columbia',name:'Columbia',p:[['col-list','List: titles of texts','100'],['col-study','Area of study','150'],['col-why','Why Columbia','150'],['col-lived','Lived experience','150'],['col-dis','A disagreement','150'],['col-adv','Adversity','150']]},
+ {id:'princeton',name:'Princeton',p:[['pr-acad','Academic interests','250'],['pr-lived','Lived experience','500'],['pr-serv','Service and civic engagement','250'],['pr-short','Three short answers','3 × 50'],['pr-paper','Graded written paper','upload']]},
+ {id:'cmu',name:'Carnegie Mellon',due:'Jan 4',p:[['cm-1','Why your area of study','300'],['cm-2','A successful college experience','300'],['cm-3','What you want to emphasise','300']]},
+ {id:'uchicago',name:'UChicago',p:[['uc-why','Why UChicago','250–500'],['uc-ext','Extended essay','about 650']]},
+ {id:'northwestern',name:'Northwestern',due:'Jan 4',p:[['nu-bg','Your background','300'],['nu-opt','One optional prompt','under 200']]},
+ {id:'michigan',name:'Michigan',p:[['mi-lead','Leader and citizen','100–300'],['mi-school','Why your school or college','100–550']]},
+ {id:'uiuc',name:'UIUC',due:'Jan 5',note:'A second-choice major adds one more 150.',p:[['il-1','Major: experience','150'],['il-2','Major: goals','150']]},
+ {id:'usc',name:'USC',note:'Confirm prompts and limits in the Common App.',p:[['usc-main','Main essay','check'],['usc-short','Short answers','check']]},
+ {id:'wisc',name:'Wisconsin–Madison',due:'Jan 15',p:[['wi-1','Why UW–Madison and your major','650 max']]},
+ {id:'washu',name:'WashU',p:[['wu-1','What you want to study and why','250']]},
+ {id:'nyu',name:'NYU',p:[['nyu-1','Bridge builder, optional','250']]},
+ {id:'minn',name:'Minnesota Twin Cities',due:'Jan 1',note:'Confirm the prompt in the application.',p:[['mn-1','Short answer','check']]}
+];
+var PIECE={},TOTAL=0;
+SCHOOLS.forEach(function(s){s.p.forEach(function(p){PIECE[p[0]]={school:s.name,label:p[1]};TOTAL++})});
+
+/* ---------- plan ---------- */
+var P1=['Blank page','Notes closed. Write everything you can recall for the next paper, then check it.'],
+    P2=['Past questions','Open one past paper. Question one, answer hidden.'],
+    P3=['Fix the gaps','Take the three things you missed. Redo each without looking.'],
+    P4=['Timed set','Thirty minutes of past questions. Nothing new tonight.'];
+var BR=['Break','Stand up. Water. Away from the screen.'];
+function E(t,n,p){return {t:t,n:n,p:p||[]}}
+function examDay(A,B){return [
+ ['05:45','06:40','rest','Up and out','Water, breakfast, bag by the door. Notes stay closed.'],
+ ['07:00','11:00','exam','Final','Easy marks first. One checking pass, then hand it in.'],
+ ['11:00','12:30','rest','Lunch, properly off','Eat. No post-mortem on the paper. It is handed in.'],
+ ['12:30','12:45','move','Walk','Ten minutes outside, phone in your pocket.'],
+ ['12:45','13:30','prep',P1],
+ ['13:30','13:40','rest',BR],
+ ['13:40','14:25','prep',P2],
+ ['14:25','14:45','rest',['Break','Snack. Step outside.']],
+ ['14:45','15:30','prep',P3],
+ ['15:30','16:15','move','Move','Gym, a run or a long walk. Thirty minutes is enough.'],
+ ['16:15','16:50','essay',A],
+ ['16:50','17:00','rest',BR],
+ ['17:00','17:35','essay',B],
+ ['17:35','19:00','rest','Dinner, time off','Fully off. Nothing to carry.'],
+ ['19:00','19:40','prep',P4],
+ ['19:40','19:50','rest',BR],
+ ['19:50','20:20','flex','Flex','Anything unticked from today. Nothing left? Stop here.'],
+ ['20:20','21:30','rest','Yours','Whatever you like.'],
+ ['21:30','22:00','rest','Pack down','Bag packed, clothes out, alarm on 5:45. Phone charges across the room.'],
+ ['22:00','05:45','sleep','Lights out','Sleep is part of tomorrow’s paper.']
+]}
+function essayDay(s){return [
+ ['08:00','09:00','rest','Slow start','Breakfast and a short walk before the laptop opens.'],
+ ['09:00','09:45','essay',s[0]],['09:45','09:55','rest',BR],
+ ['09:55','10:40','essay',s[1]],['10:40','11:00','rest',['Break','Snack. Step outside.']],
+ ['11:00','11:45','essay',s[2]],
+ ['11:45','13:15','rest','Lunch, properly off','Away from the desk.'],
+ ['13:15','14:00','essay',s[3]],['14:00','14:10','rest',BR],
+ ['14:10','14:55','essay',s[4]],
+ ['14:55','15:40','move','Move','Gym, a run or a long walk.'],
+ ['15:40','16:25','essay',s[5]],['16:25','16:35','rest',BR],
+ ['16:35','17:20','essay',s[6]],
+ ['17:20','19:30','rest','Dinner, time off','Fully off.'],
+ ['19:30','20:10','flex','Flex','Anything unticked from today. Nothing left? Stop here.'],
+ ['20:10','23:00','rest','Yours','Whatever you like.'],
+ ['23:00','08:00','sleep','Lights out','Same time tomorrow.']
+]}
+var PLAN={
+19:[
+ ['19:30','20:10','prep',P4],
+ ['20:10','20:20','rest',BR],
+ ['20:20','20:55','essay',E('Set up the essay file','One document. Paste in every prompt from the portal, one heading per school.')],
+ ['20:55','21:30','rest','Yours','Whatever you like.'],
+ ['21:30','22:00','rest','Pack down','Bag packed, clothes out, alarm on 5:45. Phone charges across the room.'],
+ ['22:00','05:45','sleep','Lights out','Sleep is part of tomorrow’s paper.']],
+20:examDay(E('Core paragraph: why this field','Three ugly sentences on the moment you got hooked. Nine essays reuse this.'),
+           E('WashU','Paste the core paragraph. Add what you want to study there. Cut to 250.',['wu-1'])),
+21:examDay(E('Columbia: area of study','Paste the core paragraph. Cut it to 150 and name two things only Columbia has.',['col-study']),
+           E('Columbia: why Columbia','Write three specifics first: a course, a person, a place. Then join them.',['col-why'])),
+22:examDay(E('Columbia: list and lived experience','Type the titles from memory first. Then one scene for lived experience.',['col-list','col-lived']),
+           E('Columbia: a disagreement','Name the person and the moment in the first sentence.',['col-dis'])),
+23:examDay(E('Columbia: adversity','One sentence on what happened, the rest on what you did next.',['col-adv']),
+           E('Princeton: academic interests','Paste the core paragraph. Swap in two Princeton specifics.',['pr-acad'])),
+24:examDay(E('Princeton: lived experience, first half','Tell the story out loud into voice memos, then type what you said.',['pr-lived']),
+           E('Princeton: lived experience, finish','Read the last paragraph you wrote. Write the next one.')),
+25:examDay(E('Princeton: service','Start with the one thing you actually did, in one sentence.',['pr-serv']),
+           E('Princeton: short answers and paper','Three answers, first instinct, 50 words each. Then pick the graded paper.',['pr-short','pr-paper'])),
+26:examDay(E('Carnegie Mellon: area of study','Paste the core paragraph. Extend to 300 with what you would build there.',['cm-1']),
+           E('Carnegie Mellon: successful experience','Finish this sentence first: “In four years I want to be able to…”',['cm-2'])),
+27:examDay(E('Carnegie Mellon: what to emphasise','Pick the one thing no other essay has said yet. One line, then expand.',['cm-3']),
+           E('UIUC: both major prompts','150 each. Experience first, goals second. Reuse the core paragraph.',['il-1','il-2'])),
+28:[
+ ['05:45','06:40','rest','Up and out','Last one. Water, breakfast, bag by the door.'],
+ ['07:00','11:00','exam','Final','Easy marks first. One checking pass, then hand it in.'],
+ ['11:00','14:00','rest','Finals are done','Lunch and a long break. You earned the whole of it.'],
+ ['14:00','14:40','essay',E('Northwestern: your background','Reuse the lived experience scene. Aim it at what you bring to a classroom.',['nu-bg'])],
+ ['14:40','14:50','rest',BR],
+ ['14:50','15:30','essay',E('Northwestern: one optional prompt','Pick the prompt you could answer in one breath. Under 200.',['nu-opt'])],
+ ['15:30','16:30','move','Move','Gym, a run or a long walk.'],
+ ['16:30','17:10','essay',E('Michigan: leader and citizen','One community, one thing you changed in it.',['mi-lead'])],
+ ['17:10','17:20','rest',BR],
+ ['17:20','18:00','essay',E('NYU: bridge builder','One time you connected two groups. 250.',['nyu-1'])],
+ ['18:00','23:00','rest','Evening off','Nothing scheduled. Go and celebrate.'],
+ ['23:00','08:00','sleep','Lights out','No alarm before eight.']],
+29:essayDay([
+ E('UChicago: why UChicago','List four specifics before writing a sentence.',['uc-why']),
+ E('UChicago: extended, pick and outline','Read the prompts once. Take the one that made you smile. Five bullet points.'),
+ E('UChicago: extended, draft','Write the first bullet as a paragraph. Keep going.',['uc-ext']),
+ E('Michigan: your school or college','Paste the core paragraph. Add three Michigan specifics.',['mi-school']),
+ E('Wisconsin: first half','Why the major. Paste the core paragraph and extend it.'),
+ E('Wisconsin: finish','Why Madison. Three specifics, then a closing line.',['wi-1']),
+ E('USC: main essay','Open the prompt in the Common App and answer it in one sentence first.',['usc-main'])]),
+30:essayDay([
+ E('USC: short answers','First instinct on each. Do not polish yet.',['usc-short']),
+ E('Minnesota: short answer','Open the prompt. Reuse the core paragraph.',['mn-1']),
+ E('Catch-up','Open the Essays tab. Take the first unticked piece.'),
+ E('Edit: Columbia','Read each answer aloud. Cut every sentence another applicant could have written.'),
+ E('Edit: Princeton','Read aloud. Check every limit.'),
+ E('Edit: Carnegie Mellon, UIUC','Read aloud. Check the three CMU answers do not repeat each other.'),
+ E('Edit: Northwestern, Michigan','Read aloud. Check every school name is the right one.')]),
+31:[
+ ['08:00','09:00','rest','Slow start','Breakfast and a short walk before the laptop opens.'],
+ ['09:00','09:45','essay',E('Edit: UChicago','Read the extended essay aloud once, start to finish, before changing anything.')],
+ ['09:45','09:55','rest',BR],
+ ['09:55','10:40','essay',E('Edit: Wisconsin, USC, WashU','Read aloud. Check every limit.')],
+ ['10:40','11:00','rest',['Break','Snack. Step outside.']],
+ ['11:00','11:45','essay',E('Edit: NYU, Minnesota, leftovers','Anything not yet read aloud gets read now.')],
+ ['11:45','13:15','rest','Lunch, properly off','Away from the desk.'],
+ ['13:15','14:00','essay',E('Into the portal, first half','Paste, check the word count on screen, save. One school at a time.')],
+ ['14:00','14:10','rest',BR],
+ ['14:10','14:55','essay',E('Into the portal, second half','Same again. Search each essay for another school’s name.')],
+ ['14:55','15:40','move','Move','Gym, a run or a long walk.'],
+ ['15:40','16:25','flex','Last catch-up','Anything unticked in the Essays tab.'],
+ ['16:25','17:00','essay',E('Close the file','Every piece ticked. Close the laptop.')],
+ ['17:00','23:30','rest','Done','All of it. Enjoy tonight.']]
+};
+var Y=2026,M=11,FIRST=19,LAST=31,WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],MIN=60000;
+function hm(d,s){var a=s.split(':');return new Date(Y,M,d,+a[0],+a[1]).getTime()}
+var ALL=[],BYDAY={};
+for(var d=FIRST;d<=LAST;d++){BYDAY[d]=[];(PLAN[d]||[]).forEach(function(r,i){
+  var x=r[3],t,n,p=[];
+  if(Array.isArray(x)){t=x[0];n=x[1]}else if(typeof x==='object'){t=x.t;n=x.n;p=x.p}else{t=x;n=r[4]}
+  var s=hm(d,r[0]),e=hm(d,r[1]);if(e<=s)e+=24*60*MIN;
+  var b={id:d+'-'+i,d:d,s:s,e:e,k:r[2],t:t,n:n,p:p,hs:r[0],he:r[1]};
+  BYDAY[d].push(b);ALL.push(b)})}
+var WORK={exam:1,prep:1,essay:1,flex:1};
+var KLAB={exam:'Final',prep:'Prep',essay:'Essays',rest:'Off',move:'Move',flex:'Flex',sleep:'Sleep'};
+
+/* ---------- state ---------- */
+var KEY='runway.v1',S={done:{},pc:{},subj:{},noex:{},focus:null,hint:0};
+try{var raw=JSON.parse(localStorage.getItem(KEY)||'null');if(raw)for(var k in S)if(raw[k]!==undefined)S[k]=raw[k]}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+function nextExamSubj(d){for(var x=d+1;x<=28;x++){if(!S.noex[x])return S.subj[x]||''}return ''}
+function title(b){
+  if(b.k==='exam'){if(S.noex[b.d])return 'Open morning';return S.subj[b.d]?S.subj[b.d]+' final':'Final'}
+  if(b.k==='prep'){var s=nextExamSubj(b.d);return s?b.t+' · '+s:b.t}
+  return b.t}
+function note(b){if(b.k==='exam'&&S.noex[b.d])return 'No paper today. Prep in 45s with a break between, or pull an essay sprint forward.';return b.n}
+function pcDone(){var n=0;for(var k in PIECE)if(S.pc[k])n++;return n}
+function fmt(ts){var x=new Date(ts),h=x.getHours(),m=x.getMinutes();return (h<10?'0':'')+h+':'+(m<10?'0':'')+m}
+function clampDay(){var n=new Date();if(n.getFullYear()!==Y||n.getMonth()!==M)return n<new Date(Y,M,FIRST)?FIRST:LAST;return Math.min(LAST,Math.max(FIRST,n.getDate()))}
+function current(){var t=Date.now(),cur=null,nx=[];
+  for(var i=0;i<ALL.length;i++){var b=ALL[i];if(t>=b.s&&t<b.e)cur=b;else if(b.s>t)nx.push(b)}
+  return {cur:cur,next:nx,t:t}}
+
+/* ---------- tabs ---------- */
+var view='now',selDay=clampDay(),ORDER=['now','day','essays','play'];
+function go(v){view=v;$$('.view').forEach(function(el){el.classList.toggle('on',el.id==='v-'+v)});
+  $$('.tab').forEach(function(t){t.classList.toggle('on',t.dataset.v===v)});
+  $('#ind').style.transform='translateX('+(ORDER.indexOf(v)*100)+'%)';
+  if(v==='day'){renderDay(0);scrollCur()}if(v==='essays')renderEssays();if(v==='now')renderNow(true)}
+$('#tabs').addEventListener('click',function(e){var t=e.target.closest('.tab');if(t&&t.dataset.v!==view)go(t.dataset.v)});
+
+/* ---------- now ---------- */
+var C1=2*Math.PI*54,heroId=null;
+function pill(){var n=pcDone(),c=2*Math.PI*8;return '<button class="pill" data-go="essays"><svg viewBox="0 0 20 20"><circle class="tr" cx="10" cy="10" r="8"/><circle class="fg" id="pillFg" cx="10" cy="10" r="8" stroke-dasharray="'+c.toFixed(1)+'" stroke-dashoffset="'+(c*(1-n/TOTAL)).toFixed(1)+'"/></svg><span id="pillTx">'+n+' of '+TOTAL+'</span></button>'}
+function chipsFor(b){if(!b.p.length)return '';return '<div class="chips">'+b.p.map(function(id){return '<button class="chip'+(S.pc[id]?' on':'')+'" data-pc="'+id+'"><span class="dot">'+CHK9+'</span>'+esc(PIECE[id].label)+'</button>'}).join('')+'</div>'}
+function renderNow(force){
+  var c=current(),b=c.cur||c.next[0],el=$('#v-now'),live=!!c.cur;
+  var hid=(b?b.id:'end')+(live?'L':'U')+(b&&S.done[b.id]?'D':'')+JSON.stringify([S.subj,S.noex]);
+  if(!force&&hid===heroId){tickNow();return}
+  var first=heroId===null;heroId=hid;
+  var n=new Date(),head='<div class="top"><div><div class="eyebrow">'+WD[n.getDay()]+' '+n.getDate()+' '+n.toLocaleString('en',{month:'short'})+'</div><h1>'+(live?'Right now':b?'Up next':'All in')+'</h1></div>'+pill()+'</div>';
+  var h='';
+  if(!b){h='<div class="hero k-rest swap"><span class="tag"><i></i>Finished</span><div class="title" style="margin:30px 0 8px">Every block is behind you.</div><div class="step" style="margin-bottom:22px">Finals sat, essays in. Close this and go outside.</div></div>'}
+  else{
+    var work=WORK[b.k]&&!(b.k==='exam');
+    h='<div class="hero k-'+b.k+' swap" data-b="'+b.id+'"><span class="tag'+(live?' live':'')+'"><i></i>'+KLAB[b.k]+'</span>'+
+      '<div class="ringwrap"><svg class="ring" viewBox="0 0 120 120"><circle class="tr" cx="60" cy="60" r="54"/><circle class="fg" id="nRing" cx="60" cy="60" r="54" stroke-dasharray="'+C1.toFixed(1)+'" stroke-dashoffset="'+C1.toFixed(1)+'"/></svg>'+
+      '<div class="ringin"><div class="big" id="nBig"></div><div class="sub" id="nSub"></div></div></div>'+
+      '<div class="title">'+esc(title(b))+'</div>'+
+      '<div class="step">'+(WORK[b.k]?'<b>Start with</b>':'')+esc(note(b))+'</div>'+chipsFor(b)+
+      '<div class="row2">'+(work?'<button class="btn pri" data-focus="'+b.id+'">Focus</button><button class="btn'+(S.done[b.id]?' isdone':'')+'" data-done="'+b.id+'">'+(S.done[b.id]?'Done ✓':'Done')+'</button>':
+        '<button class="btn wide'+(S.done[b.id]?' isdone':'')+'" data-done="'+b.id+'">'+(S.done[b.id]?'Done ✓':(b.k==='exam'?'Handed in':'Done'))+'</button>')+'</div></div>'}
+  var nx=c.next.filter(function(x){return !b||x.id!==b.id}).filter(function(x){return x.k!=='rest'||x.e-x.s>20*MIN}).slice(0,3);
+  if(nx.length){h+='<div class="h2">After this</div><div class="next">'+nx.map(function(x){return '<div class="nrow k-'+x.k+'"><time>'+x.hs+'</time><span>'+esc(title(x))+'</span></div>'}).join('')+'</div>'}
+  if(b)h+='<button class="link" data-reset="1">Off track? Restart from here</button>';
+  var ios=/iphone|ipad|ipod/i.test(navigator.userAgent),alone=window.navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+  if(ios&&!alone&&!S.hint)h+='<div class="hint"><span>Tap Share, then <b>Add to Home Screen</b> to keep this as an app.</span><button data-hint="1">Got it</button></div>';
+  el.innerHTML=head+h;if(first)$('.hero',el)&&$('.hero',el).classList.remove('swap');
+  requestAnimationFrame(function(){requestAnimationFrame(tickNow)})}
+function tickNow(){var hero=$('#v-now .hero[data-b]');if(!hero)return;var c=current(),b=c.cur||c.next[0];if(!b)return;
+  var big=$('#nBig'),sub=$('#nSub'),ring=$('#nRing');if(!big)return;
+  if(c.cur){var left=b.e-c.t,m=Math.ceil(left/MIN),f=(c.t-b.s)/(b.e-b.s);
+    big.innerHTML=m>=60?Math.floor(m/60)+'<small>h</small> '+(m%60)+'<small>m</small>':m+'<small>min</small>';
+    sub.textContent='left · ends '+b.he;ring.style.strokeDashoffset=(C1*f).toFixed(2)}
+  else{var w=Math.ceil((b.s-c.t)/MIN);
+    big.innerHTML=w>=1440?Math.floor(w/1440)+'<small>d</small> '+Math.floor(w%1440/60)+'<small>h</small>':w>=60?Math.floor(w/60)+'<small>h</small> '+(w%60)+'<small>m</small>':w+'<small>min</small>';
+    sub.textContent='until '+b.hs;ring.style.strokeDashoffset=C1.toFixed(1)}}
+
+/* ---------- day ---------- */
+function dayPct(d){var w=BYDAY[d].filter(function(b){return WORK[b.k]}),n=w.filter(function(b){return S.done[b.id]}).length;return w.length?n/w.length:0}
+function renderDay(dir){
+  var el=$('#v-day'),today=clampDay(),cur=current().cur,dt=new Date(Y,M,selDay);
+  var strip='';for(var d=FIRST;d<=LAST;d++){var x=new Date(Y,M,d);strip+='<button class="dbtn'+(d===selDay?' sel':'')+(d===today?' today':'')+'" data-day="'+d+'"><small>'+WD[x.getDay()]+'</small><b>'+d+'</b><i><u style="width:'+Math.round(dayPct(d)*100)+'%"></u></i></button>'}
+  var rows=BYDAY[selDay].map(function(b,i){
+    var minor=(b.k==='rest'||b.k==='move'||b.k==='sleep')&&!(cur&&cur.id===b.id),isCur=cur&&cur.id===b.id;
+    return '<div class="blk k-'+b.k+(minor?' minor':'')+(isCur?' cur':'')+(S.done[b.id]?' done':'')+'" data-b="'+b.id+'" style="--i:'+i+';--dir:'+(dir||0)+'">'+
+      '<time>'+b.hs+'<span>'+b.he+'</span></time><div><div class="bt">'+esc(title(b))+'</div><div class="bn">'+esc(note(b))+'</div>'+
+      (b.k==='exam'?'<button class="edit" data-exam="'+b.d+'">'+(S.subj[b.d]||S.noex[b.d]?'Edit':'Add subject')+'</button>':'')+'</div>'+
+      '<button class="ck" data-done="'+b.id+'" aria-label="Done">'+CHECK+'</button></div>'}).join('');
+  var keep=$('.strip',el)?$('.strip',el).scrollLeft:null;
+  el.innerHTML='<div class="top"><div><div class="eyebrow">'+dt.toLocaleString('en',{month:'long'})+' '+Y+'</div><h1>'+(selDay===today?'Today':dt.toLocaleString('en',{weekday:'long'}))+'</h1></div></div><div class="strip">'+strip+'</div><div class="list">'+rows+'</div>';
+  var st=$('.strip',el);if(keep!==null)st.scrollLeft=keep;var s=$('.dbtn.sel',el);
+  if(s)st.scrollTo({left:s.offsetLeft-st.clientWidth/2+25,behavior:keep===null?'auto':'smooth'})}
+function scrollCur(){var el=$('#v-day'),c=$('.blk.cur',el);if(c&&selDay===clampDay())setTimeout(function(){el.scrollTo({top:c.offsetTop-160,behavior:'smooth'})},260);else el.scrollTop=0}
+
+/* ---------- essays ---------- */
+var openSch={};
+function renderEssays(){
+  var el=$('#v-essays'),n=pcDone(),c=2*Math.PI*54;
+  var h='<div class="top"><div><div class="eyebrow">Internal deadline · 31 Dec</div><h1>Essays</h1></div></div>'+
+   '<div class="tot"><div class="ringwrap"><svg class="ring" viewBox="0 0 120 120"><circle class="tr" cx="60" cy="60" r="54"/><circle class="fg" id="eRing" cx="60" cy="60" r="54" stroke-dasharray="'+c.toFixed(1)+'" stroke-dashoffset="'+(c*(1-n/TOTAL)).toFixed(1)+'"/></svg><div class="ringin"><div class="big" id="eBig">'+n+'</div></div></div>'+
+   '<p><b id="eTx">'+n+' of '+TOTAL+' pieces drafted</b>Tick a piece when a full draft exists. Editing comes on the 30th and 31st.</p></div>';
+  h+=SCHOOLS.map(function(s){var dn=s.p.filter(function(p){return S.pc[p[0]]}).length;
+    return '<div class="sch'+(openSch[s.id]?' open':'')+(dn===s.p.length?' full':'')+'" data-s="'+s.id+'"><button data-sch="'+s.id+'"><span class="nm">'+esc(s.name)+(s.due?'<small>Real deadline '+s.due+'</small>':'')+'</span><span class="ct">'+dn+'/'+s.p.length+'</span><svg class="cv" viewBox="0 0 18 18"><path d="M4 7l5 5 5-5"/></svg></button><div class="fold"><div>'+
+      s.p.map(function(p){return '<div class="pc'+(S.pc[p[0]]?' done':'')+'" data-p="'+p[0]+'"><span class="pl">'+esc(p[1])+'</span><span class="pw">'+esc(p[2])+'</span><button class="ck" data-pc="'+p[0]+'" aria-label="Drafted">'+CHECK+'</button></div>'}).join('')+
+      (s.note?'<div class="pc"><span class="pl" style="color:var(--ink2);font-weight:450;font-size:.84rem">'+esc(s.note)+'</span><span></span><span></span></div>':'')+'</div></div></div>'}).join('');
+  h+='<p class="foot">Numbers are word limits from this year’s prompts. Colleges can edit prompts mid-cycle, so the version inside the application is the final word.</p>';
+  el.innerHTML=h}
+function syncPieces(){var n=pcDone();
+  $$('[data-pc]').forEach(function(b){var on=!!S.pc[b.dataset.pc];if(b.classList.contains('chip'))b.classList.toggle('on',on);else b.closest('.pc').classList.toggle('done',on)});
+  $$('.sch').forEach(function(el){var s=SCHOOLS.filter(function(x){return x.id===el.dataset.s})[0],dn=s.p.filter(function(p){return S.pc[p[0]]}).length;$('.ct',el).textContent=dn+'/'+s.p.length;el.classList.toggle('full',dn===s.p.length)});
+  var c=2*Math.PI*54,r=$('#eRing');if(r){r.style.strokeDashoffset=(c*(1-n/TOTAL)).toFixed(1);$('#eBig').textContent=n;$('#eTx').textContent=n+' of '+TOTAL+' pieces drafted'}
+  var pf=$('#pillFg');if(pf){pf.style.strokeDashoffset=(2*Math.PI*8*(1-n/TOTAL)).toFixed(1);$('#pillTx').textContent=n+' of '+TOTAL}}
+
+/* ---------- playbook ---------- */
+$('#v-play').innerHTML='<div class="top"><div><div class="eyebrow">How this is built</div><h1>Playbook</h1></div></div>'+[
+ ['One thing on screen','The Now tab shows a single block and its first move. Everything else can wait in the Day tab.'],
+ ['The first move is small on purpose','Each block opens with a line you can do in under two minutes. Plans tied to a specific cue and action get started more often.','Gollwitzer, American Psychologist, 1999'],
+ ['Recall beats re-reading','Prep blocks are closed-book recall and past questions. Those are the two highest-rated study methods; re-reading and highlighting rate lowest.','Dunlosky et al., Psychological Science in the Public Interest, 2013'],
+ ['Breaks are in the plan','Fixed breaks left students less tired and more focused than breaks taken on impulse, with the same work done.','Biwer et al., British Journal of Educational Psychology, 2023'],
+ ['Write once, reuse nine times','The core paragraph on why this field feeds nine of the essays. Same for the lived experience scene.'],
+ ['Lights out at ten','Across a semester, regular sleep predicted higher marks. The night before mattered less than the weeks before.','Okano et al., npj Science of Learning, 2019'],
+ ['A missed block is just a missed block','Nothing here turns red. If a morning goes sideways, use Restart on the Now tab and pick up from the current block. Students who let a bad session go procrastinated less before the next exam.','Wohl, Pychyl & Bennett, Personality and Individual Differences, 2010']
+].map(function(r,i){return '<div class="rule"><i>'+(i+1)+'</i><div><b>'+r[0]+'</b><p>'+r[1]+'</p>'+(r[2]?'<cite>'+r[2]+'</cite>':'')+'</div></div>'}).join('');
+
+/* ---------- actions ---------- */
+function burst(host){var b=document.createElement('span');b.className='burst';var h='';for(var i=0;i<8;i++){var a=i/8*Math.PI*2,r=20+Math.random()*10;h+='<i style="--x:'+(Math.cos(a)*r).toFixed(1)+'px;--y:'+(Math.sin(a)*r).toFixed(1)+'px"></i>'}b.innerHTML=h;host.appendChild(b);setTimeout(function(){b.remove()},800)}
+function toggleDone(id,src){S.done[id]=!S.done[id];if(!S.done[id])delete S.done[id];save();
+  var row=$('.blk[data-b="'+id+'"]');if(row){row.classList.toggle('done',!!S.done[id]);if(S.done[id])burst(row);
+    var u=$('.dbtn.sel u');if(u)u.style.width=Math.round(dayPct(selDay)*100)+'%'}
+  var hb=$('#v-now [data-done="'+id+'"]');if(hb){hb.classList.toggle('isdone',!!S.done[id]);hb.textContent=S.done[id]?'Done ✓':(byId(id).k==='exam'?'Handed in':'Done');heroId=heroId.replace(/D?\{/,(S.done[id]?'D':'')+'{')}}
+document.addEventListener('click',function(e){
+  var t=e.target.closest('[data-done],[data-pc],[data-day],[data-go],[data-sch],[data-exam],[data-focus],[data-reset],[data-hint]');if(!t)return;
+  if(t.dataset.done)toggleDone(t.dataset.done);
+  else if(t.dataset.pc){var id=t.dataset.pc;S.pc[id]=!S.pc[id];if(!S.pc[id])delete S.pc[id];save();syncPieces()}
+  else if(t.dataset.day){var nd=+t.dataset.day,dir=nd>selDay?1:-1;if(nd!==selDay){selDay=nd;renderDay(dir);scrollCur()}}
+  else if(t.dataset.go)go(t.dataset.go);
+  else if(t.dataset.sch){openSch[t.dataset.sch]=!openSch[t.dataset.sch];t.parentNode.classList.toggle('open')}
+  else if(t.dataset.exam)examSheet(+t.dataset.exam);
+  else if(t.dataset.focus){var b=byId(t.dataset.focus);startFocus(b,Math.max(10,Math.min(45,Math.round((b.e-Math.max(Date.now(),b.s))/MIN))))}
+  else if(t.dataset.reset)resetSheet();
+  else if(t.dataset.hint){S.hint=1;save();t.parentNode.remove()}
+});
+function byId(id){for(var i=0;i<ALL.length;i++)if(ALL[i].id===id)return ALL[i]}
+
+/* ---------- sheets ---------- */
+var sheet=$('#sheet'),scrim=$('#scrim');
+function openSheet(html){sheet.innerHTML='<div class="grab"></div>'+html;scrim.classList.add('on');sheet.classList.add('on')}
+function closeSheet(){scrim.classList.remove('on');sheet.classList.remove('on');if(document.activeElement)document.activeElement.blur()}
+scrim.addEventListener('click',closeSheet);
+(function(){var y0=null,dy=0;sheet.addEventListener('touchstart',function(e){if(sheet.scrollTop>0||e.target.tagName==='INPUT')return;y0=e.touches[0].clientY;dy=0;sheet.style.transition='none'},{passive:true});
+  sheet.addEventListener('touchmove',function(e){if(y0===null)return;dy=Math.max(0,e.touches[0].clientY-y0);sheet.style.transform='translate3d(0,'+dy+'px,0)'},{passive:true});
+  sheet.addEventListener('touchend',function(){if(y0===null)return;y0=null;sheet.style.transition='';sheet.style.transform='';if(dy>90)closeSheet()})})();
+function examSheet(d){var dt=new Date(Y,M,d);
+  openSheet('<h3>'+dt.toLocaleString('en',{weekday:'long'})+' '+d+'</h3><p>Name the paper and the prep blocks the day before will point at it.</p>'+
+   '<input class="field" id="xSubj" placeholder="Subject" maxlength="28" autocomplete="off" autocapitalize="words" value="'+esc(S.subj[d]||'')+'">'+
+   '<div class="sw"><span>No paper this day</span><button id="xNo" class="'+(S.noex[d]?'on':'')+'" aria-label="No paper this day"></button></div>'+
+   '<div class="row2"><button class="btn wide pri" id="xSave">Save</button></div>');
+  $('#xNo').onclick=function(){this.classList.toggle('on')};
+  $('#xSave').onclick=function(){var v=$('#xSubj').value.trim();if(v)S.subj[d]=v;else delete S.subj[d];if($('#xNo').classList.contains('on'))S.noex[d]=1;else delete S.noex[d];save();closeSheet();renderDay(0);heroId=''}}
+function resetSheet(){var c=current(),work=[c.cur].concat(c.next).filter(function(b){return b&&WORK[b.k]&&b.k!=='exam'})[0];
+  if(!work){return}
+  var steps=['Open it to the right page','One past question','Reread the last thing I wrote','Clear the desk'],pick=steps[0],len=10;
+  openSheet('<h3>Start again from here</h3><p>The time that went is spent. The plan picks up at <b style="color:var(--ink)">'+esc(title(work))+'</b>.</p>'+
+   '<div class="lab">Smallest first step</div><div class="chips" id="rSteps">'+steps.map(function(s,i){return '<button class="chip'+(i?'':' sel')+'" data-i="'+i+'">'+s+'</button>'}).join('')+'</div>'+
+   '<div class="lab">First block</div><div class="chips" id="rLen">'+[10,15,25].map(function(m){return '<button class="chip'+(m===10?' sel':'')+'" data-m="'+m+'">'+m+' min</button>'}).join('')+'</div>'+
+   '<div class="row2"><button class="btn wide pri" id="rGo">Start</button></div>');
+  $('#rSteps').onclick=function(e){var b=e.target.closest('.chip');if(!b)return;pick=steps[+b.dataset.i];$$('.chip',this).forEach(function(x){x.classList.toggle('sel',x===b)})};
+  $('#rLen').onclick=function(e){var b=e.target.closest('.chip');if(!b)return;len=+b.dataset.m;$$('.chip',this).forEach(function(x){x.classList.toggle('sel',x===b)})};
+  $('#rGo').onclick=function(){closeSheet();startFocus(work,len,pick+'.')}}
+
+/* ---------- focus ---------- */
+var fEl=$('#focus'),C2=2*Math.PI*54,raf=0;
+function startFocus(b,len,stepText){S.focus={id:b.id,len:len,end:Date.now()+len*MIN,step:stepText||null};save();showFocus()}
+function showFocus(){var f=S.focus;if(!f)return;var b=byId(f.id);if(!b){S.focus=null;save();return}
+  fEl.className='focus on breathe k-'+b.k;$('#fTitle').textContent=title(b);$('#fStep').textContent=f.step||note(b);
+  $('#fLens').innerHTML=[10,25,45].map(function(m){return '<button class="chip'+(m===f.len?' sel':'')+'" data-len="'+m+'">'+m+'</button>'}).join('');
+  $('#fBtns').innerHTML='<button class="btn wide" id="fEnd">End early</button>';
+  cancelAnimationFrame(raf);loop()}
+function loop(){var f=S.focus;if(!f)return;var left=f.end-Date.now(),tot=f.len*MIN;
+  if(left<=0){$('#fBig').textContent='0:00';$('#fRing').style.strokeDashoffset=C2;$('#fSub').textContent='Time';$('#fTag').lastChild.textContent='Done';fEl.classList.remove('breathe');$('#fLens').innerHTML='';
+    $('#fBtns').innerHTML='<button class="btn" id="fMore">10 more</button><button class="btn pri" id="fDone">Tick it off</button>';return}
+  var s=Math.ceil(left/1000);$('#fBig').textContent=Math.floor(s/60)+':'+(s%60<10?'0':'')+s%60;$('#fSub').textContent='until '+fmt(f.end);$('#fTag').lastChild.textContent='Focus';
+  $('#fRing').style.strokeDashoffset=(C2*(1-left/tot)).toFixed(2);raf=requestAnimationFrame(loop)}
+function closeFocus(){cancelAnimationFrame(raf);S.focus=null;save();fEl.classList.remove('on');renderNow(true)}
+fEl.addEventListener('click',function(e){var t=e.target.closest('button');if(!t)return;var f=S.focus;
+  if(t.id==='fx'||t.id==='fEnd')closeFocus();
+  else if(t.dataset.len&&f){f.len=+t.dataset.len;f.end=Date.now()+f.len*MIN;save();showFocus()}
+  else if(t.id==='fMore'&&f){f.len=10;f.end=Date.now()+10*MIN;save();showFocus()}
+  else if(t.id==='fDone'&&f){if(!S.done[f.id]){S.done[f.id]=1;save()}closeFocus()}});
+
+/* ---------- boot ---------- */
+renderNow(true);if(S.focus)showFocus();
+setInterval(function(){if(view==='now')renderNow(false)},1000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden){heroId='';if(view==='now')renderNow(true);if(view==='day')renderDay(0);if(S.focus){cancelAnimationFrame(raf);loop()}}});
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){});
+})();
+</script>
+</body>
+</html>
